@@ -51,17 +51,3 @@ Aggressive Savings Strategy,
 Normal Savings Strategy, 
 Low Savings Strategy, 
 Budget Alert Notifications
-
-
-## Misc
-
-### Days Off
-11/20/26 - my chest cold is not getting better. I did not rest well last night due to an earthquake waking me up. I doubt I will get anything major done today.
-
-### Upcoming:
-
-11/26/26 - Thanksgiving Holiday.
-
-12/4/26 - My birthday.
-
-12/25/26 - Christmas Holiday
