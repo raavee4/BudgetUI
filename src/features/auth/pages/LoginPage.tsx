@@ -1,9 +1,35 @@
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { loginSchema, type LoginForm } from "../types/loginSchema";
+import { loginUser } from "../../../app/api/authApi";
+
 const LoginPage = () => {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginForm>({
+    resolver: zodResolver(loginSchema),
+  });
+
+  const [serverError, setServerError] = useState("");
+
+  const onSubmit = async (payload: LoginForm) => {
+    try {
+      const result = await loginUser(payload);
+    } catch (error: any) {
+      // Don't love this. Refactor the middleware on backend after JWT token storage.
+      const message = error.response?.data?.error?.Authentication?.[0];
+
+      setServerError(message ?? "An unexpected error occurred.");
+    }
+  };
   return (
     <>
       <h1 className="text-3xl font-bold text-center mb-10">Login</h1>
       <div className="mx-auto max-w-md">
-        <form className="grid gap-8">
+        <form className="grid gap-8" onSubmit={handleSubmit(onSubmit)}>
           <div className="grid grid-cols-1">
             <div>
               <label htmlFor="email" className="block mb-1 font-medium">
@@ -12,8 +38,12 @@ const LoginPage = () => {
               <input
                 type="email"
                 id="email"
+                {...register("email")}
                 className="border rounded-md h-10 px-3 focus:outline-none w-full focus:ring-2 focus:ring-emerald-400"
               />
+              {errors.email && (
+                <p className="text-red-500 text-sm">{errors.email.message}</p>
+              )}
             </div>
           </div>
           <div className="grid grid-cols-1">
@@ -23,8 +53,12 @@ const LoginPage = () => {
             <input
               type="password"
               id="password"
+              {...register("password")}
               className="border rounded-md h-10 px-3 focus:outline-none focus:ring-2 focus:ring-emerald-400"
             />
+            {errors.password && (
+              <p className="text-red-500 text-sm">{errors.password.message}</p>
+            )}
           </div>
           <div className="grid grid-cols-1">
             <input
@@ -32,6 +66,9 @@ const LoginPage = () => {
               value="Submit"
               className="border rounded-md bg-[#c8e6c9] font-bold text-md  h-11 hover:bg-[#b5ddb6] transition-colors"
             />
+            {serverError && (
+              <div className="text-red-500 text-center p-3">{serverError}</div>
+            )}
           </div>
         </form>
       </div>
