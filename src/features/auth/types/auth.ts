@@ -4,9 +4,9 @@ export interface LoginRequest {
 }
 
 export interface LoginResponse {
-  token: string;
+  accessToken: string;
   refreshToken: string;
-  expiration: string;
+  expiresAt: string;
 }
 
 export interface RegisterRequest {
