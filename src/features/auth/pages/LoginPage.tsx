@@ -3,6 +3,10 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, type LoginForm } from "../types/loginSchema";
 import { loginUser } from "../../../app/api/authApi";
+import { setCredentials } from "../authSlice";
+import { useAppDispatch } from "../../../app/store/hooks";
+import type { LoginResponse } from "../types/auth";
+import { useNavigate } from "react-router-dom";
 
 const LoginPage = () => {
   const {
@@ -13,16 +17,25 @@ const LoginPage = () => {
     resolver: zodResolver(loginSchema),
   });
 
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const [serverError, setServerError] = useState("");
 
   const onSubmit = async (payload: LoginForm) => {
+    setServerError("");
     try {
-      const result = await loginUser(payload);
+      const result: LoginResponse = await loginUser(payload);
+      dispatch(
+        setCredentials({
+          accessToken: result.accessToken,
+          expiresAt: result.expiresAt,
+        }),
+      );
+      navigate("/");
     } catch (error: any) {
-      // Don't love this. Refactor the middleware on backend after JWT token storage.
-      const message = error.response?.data?.error?.Authentication?.[0];
-
-      setServerError(message ?? "An unexpected error occurred.");
+      setServerError(
+        error.response.data.message ?? "An unexpected error occurred.",
+      );
     }
   };
   return (
