@@ -3,7 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { registerSchema, type RegisterForm } from "../types/registerSchema";
 import { registerUser } from "../../../app/api/authApi";
 
-const RegisterPage = () => {
+export default function RegisterPage() {
   const {
     register,
     handleSubmit,
@@ -127,6 +127,4 @@ const RegisterPage = () => {
       </div>
     </>
   );
-};
-
-export default RegisterPage;
+}
