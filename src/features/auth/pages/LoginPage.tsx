@@ -8,7 +8,7 @@ import { useAppDispatch } from "../../../app/store/hooks";
 import type { LoginResponse } from "../types/auth";
 import { useNavigate } from "react-router-dom";
 
-const LoginPage = () => {
+export default function LoginPage() {
   const {
     register,
     handleSubmit,
@@ -31,7 +31,7 @@ const LoginPage = () => {
           expiresAt: result.expiresAt,
         }),
       );
-      navigate("/");
+      navigate("/profile");
     } catch (error: any) {
       setServerError(
         error.response.data.message ?? "An unexpected error occurred.",
@@ -87,6 +87,4 @@ const LoginPage = () => {
       </div>
     </>
   );
-};
-
-export default LoginPage;
+}

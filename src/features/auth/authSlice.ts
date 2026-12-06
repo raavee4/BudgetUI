@@ -37,7 +37,7 @@ const authSlice = createSlice({
 
 export const selectAuth = (state: RootState) => state.auth;
 export const selectIsAuthenticated = (state: RootState) =>
-  state.auth.isAuthenticated;
+  !!state.auth.accessToken;
 
 export const { setCredentials, logout } = authSlice.actions;
 
