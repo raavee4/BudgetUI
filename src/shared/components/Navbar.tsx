@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../app/store/hooks";
-import { logout, selectIsAuthenticated } from "../../features/auth/authSlice";
+import { logout, selectIsAuthenticated } from "../../app/slice/authSlice";
 import { useNavigate } from "react-router-dom";
 import { logoutUser } from "../../app/api/authApi";
 const Navbar = () => {

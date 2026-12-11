@@ -2,8 +2,13 @@ import axios from "axios";
 import { store } from "../store/store";
 import type { InternalAxiosRequestConfig } from "axios";
 import { refreshToken } from "./authApi";
-import { logout, setCredentials } from "../../features/auth/authSlice";
+import {
+  logout,
+  selectIsAuthenticated,
+  setCredentials,
+} from "../slice/authSlice";
 import type { LoginResponse } from "../../features/auth/types/auth";
+import { showUnexpectedError } from "../slice/errorSlice";
 
 interface RetryAxiosRequestConfig extends InternalAxiosRequestConfig {
   _retry?: boolean;
@@ -35,7 +40,7 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config as RetryAxiosRequestConfig;
-    const isAuthenticated = store.getState().auth.isAuthenticated;
+    const isAuthenticated = selectIsAuthenticated(store.getState());
     if (
       error.response?.status === 401 &&
       !originalRequest._retry &&
@@ -68,5 +73,27 @@ api.interceptors.response.use(
   },
 );
 
+export function isUnexpectedApiError(error: unknown): boolean {
+  if (axios.isCancel(error)) {
+    return false;
+  }
+
+  return (
+    !axios.isAxiosError(error) ||
+    !error.response ||
+    error.response.status >= 500
+  );
+}
+
+const reportUnexpectedError = (error: unknown) => {
+  if (isUnexpectedApiError(error)) {
+    store.dispatch(showUnexpectedError());
+  }
+
+  return Promise.reject(error);
+};
+
+authApi.interceptors.response.use(undefined, reportUnexpectedError);
+api.interceptors.response.use(undefined, reportUnexpectedError);
 export default api;
 export { authApi };

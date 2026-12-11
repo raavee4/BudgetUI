@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAppDispatch } from "../../app/store/hooks";
 import { getSession, refreshToken } from "../../app/api/authApi";
-import { setCredentials } from "./authSlice";
+import { setCredentials } from "../../app/slice/authSlice";
 
 export function AuthInitializer({ children }: { children: React.ReactNode }) {
   const dispatch = useAppDispatch();
@@ -10,12 +10,10 @@ export function AuthInitializer({ children }: { children: React.ReactNode }) {
     const initialize = async () => {
       try {
         const session = await getSession();
-        console.log("Session:", session);
         if (!session.sessionExists) {
           setLoading(false);
           return;
         }
-        console.log("calling refresh");
         const response = await refreshToken();
         dispatch(
           setCredentials({

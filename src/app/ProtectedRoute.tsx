@@ -1,6 +1,6 @@
 import { Navigate } from "react-router-dom";
 import { useAppSelector } from "./store/hooks";
-import { selectIsAuthenticated } from "../features/auth/authSlice";
+import { selectIsAuthenticated } from "./slice/authSlice";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
