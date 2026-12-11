@@ -2,17 +2,47 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { registerSchema, type RegisterForm } from "../types/registerSchema";
 import { registerUser } from "../../../app/api/authApi";
+import { useState } from "react";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
+import { isUnexpectedApiError } from "../../../app/api/axios";
+import { showUnexpectedError } from "../../../app/slice/errorSlice";
+import { useAppDispatch } from "../../../app/store/hooks";
 
 export default function RegisterPage() {
+  const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const [serverError, setServerError] = useState("");
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema),
   });
   const onSubmit = async (payload: RegisterForm) => {
-    await registerUser(payload);
+    setServerError("");
+    try {
+      await registerUser(payload);
+      navigate("/login", {
+        replace: true,
+        state: { registrationSuccessful: true },
+      });
+    } catch (error: unknown) {
+      if (axios.isCancel(error)) return;
+
+      if (isUnexpectedApiError(error)) {
+        dispatch(showUnexpectedError());
+      } else if (
+        axios.isAxiosError<{ message?: unknown }>(error) &&
+        typeof error.response?.data?.message === "string" &&
+        error.response.data.message.trim()
+      ) {
+        setServerError(error.response.data.message);
+      } else {
+        dispatch(showUnexpectedError());
+      }
+    }
   };
 
   return (
@@ -119,9 +149,15 @@ export default function RegisterPage() {
           <div className="grid grid-cols-1">
             <input
               type="submit"
-              value="Submit"
-              className="border rounded-md bg-[#c8e6c9] font-bold text-md  h-11 hover:bg-[#b5ddb6] transition-colors"
+              value={isSubmitting ? "Creating account..." : "Submit"}
+              disabled={isSubmitting}
+              className="border rounded-md bg-[#c8e6c9] font-bold text-md h-11 hover:bg-[#b5ddb6] transition-colors disabled:cursor-not-allowed disabled:opacity-60"
             />
+            {serverError && (
+              <p role="alert" className="text-red-500 text-center p-3">
+                {serverError}
+              </p>
+            )}
           </div>
         </form>
       </div>

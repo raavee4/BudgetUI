@@ -5,7 +5,8 @@ import LoginPage from "../features/auth/pages/LoginPage";
 import RegisterPage from "../features/auth/pages/RegisterPage";
 import HomePage from "../features/home/pages/HomePage";
 import ProfilePage from "../features/profile/pages/ProfilePage";
-import ProtectedRoute from "./protectedroute";
+import ProtectedRoute from "./ProtectedRoute";
+import MfaPage from "../features/auth/pages/MfaPage";
 
 export const router = createBrowserRouter([
   {
@@ -14,6 +15,7 @@ export const router = createBrowserRouter([
       { path: "/", element: <HomePage /> },
       { path: "/login", element: <LoginPage /> },
       { path: "/register", element: <RegisterPage /> },
+      { path: "/mfa", element: <MfaPage /> },
       {
         path: "/profile",
         element: (
